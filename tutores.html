@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}Tutores Cadastrados{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1 class="mb-3">
+            <i class="fas fa-user-friends me-2"></i>Tutores Cadastrados
+        </h1>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{{ url_for('novo_tutor') }}" class="btn btn-primary">
+            <i class="fas fa-plus me-2"></i>Novo Tutor
+        </a>
+    </div>
+</div>
+
+{% if tutores %}
+    <div class="row">
+        {% for tutor in tutores %}
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">{{ tutor.nome }}</h5>
+                    <div class="mb-2">
+                        <small class="text-muted">
+                            <i class="fas fa-id-card me-1"></i>CPF: {{ tutor.cpf }}
+                        </small>
+                    </div>
+                    <div class="mb-2">
+                        <small class="text-muted">
+                            <i class="fas fa-envelope me-1"></i>Email: {{ tutor.email }}
+                        </small>
+                    </div>
+                    <div class="mb-2">
+                        <small class="text-muted">
+                            <i class="fas fa-phone me-1"></i>Telefone: {{ tutor.telefone or '-' }}
+                        </small>
+                    </div>
+                    <div class="mb-2">
+                        <small class="text-muted">
+                            <i class="fas fa-paw me-1"></i>Pets: {{ tutor.pets|length }}
+                        </small>
+                    </div>
+                    <div class="mb-2">
+                        <small class="text-muted">
+                            <i class="fas fa-calendar me-1"></i>Cadastrado em {{ tutor.data_cadastro.strftime('%d/%m/%Y') }}
+                        </small>
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent border-0">
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ url_for('visualizar_tutor', id=tutor.id) }}" class="btn btn-outline-primary btn-sm">
+                            <i class="fas fa-eye me-1"></i>Ver
+                        </a>
+                        <a href="{{ url_for('editar_tutor', id=tutor.id) }}" class="btn btn-outline-warning btn-sm">
+                            <i class="fas fa-edit me-1"></i>Editar
+                        </a>
+                        <form method="POST" action="{{ url_for('excluir_tutor', id=tutor.id) }}" style="display: inline;" onsubmit="return confirm('Tem certeza que deseja excluir o tutor {{ tutor.nome }}?');">
+                            <button type="submit" class="btn btn-outline-danger btn-sm">
+                                <i class="fas fa-trash me-1"></i>Excluir
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="text-center py-5">
+        <i class="fas fa-user-friends fa-4x text-muted mb-3"></i>
+        <h3 class="text-muted">Nenhum tutor cadastrado</h3>
+        <a href="{{ url_for('novo_tutor') }}" class="btn btn-primary mt-3">
+            <i class="fas fa-plus me-2"></i>Cadastrar Primeiro Tutor
+        </a>
+    </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}Editar Pet{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <h2 class="mb-4"><i class="fas fa-edit me-2"></i>Editar Pet</h2>
+        
+        <form method="POST">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label for="nome" class="form-label">Nome do Pet</label>
+                        <input type="text" class="form-control" id="nome" name="nome" value="{{ pet.nome }}" required>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label for="especie" class="form-label">Espécie</label>
+                        <select class="form-select" id="especie" name="especie" required>
+                            <option value="">Selecione...</option>
+                            <option value="Cão" {% if pet.especie == 'Cão' %}selected{% endif %}>Cão</option>
+                            <option value="Gato" {% if pet.especie == 'Gato' %}selected{% endif %}>Gato</option>
+                            <option value="Ave" {% if pet.especie == 'Ave' %}selected{% endif %}>Ave</option>
+                            <option value="Peixe" {% if pet.especie == 'Peixe' %}selected{% endif %}>Peixe</option>
+                            <option value="Réptil" {% if pet.especie == 'Réptil' %}selected{% endif %}>Réptil</option>
+                            <option value="Outro" {% if pet.especie == 'Outro' %}selected{% endif %}>Outro</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label for="raca" class="form-label">Raça</label>
+                        <input type="text" class="form-control" id="raca" name="raca" value="{{ pet.raca or '' }}">
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label for="data_nascimento" class="form-label">Data de Nascimento</label>
+                        <input type="date" class="form-control" id="data_nascimento" name="data_nascimento" 
+                               value="{{ pet.data_nascimento.strftime('%Y-%m-%d') if pet.data_nascimento else '' }}">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label for="peso" class="form-label">Peso (kg)</label>
+                        <input type="number" step="0.1" class="form-control" id="peso" name="peso" 
+                               value="{{ pet.peso or '' }}" placeholder="0.0">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mb-3">
+                <label for="historico" class="form-label">Histórico</label>
+                <textarea class="form-control" id="historico" name="historico" rows="4" 
+                          placeholder="Histórico médico, comportamental, observações...">{{ pet.historico or '' }}</textarea>
+            </div>
+            
+            <button type="submit" class="btn btn-primary"><i class="fas fa-save me-2"></i>Salvar</button>
+            <a href="{{ url_for('visualizar_pet', id=pet.id) }}" class="btn btn-secondary ms-2">Cancelar</a>
+        </form>
+    </div>
+</div>
+{% endblock %} 

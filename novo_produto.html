@@ -1,0 +1,275 @@
+{% extends "base.html" %}
+
+{% block title %}PetShop - Novo Produto{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1 class="mb-3">
+            <i class="fas fa-plus-circle me-2"></i>Novo Produto
+        </h1>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{{ url_for('index') }}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Voltar
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-body">
+                <form method="POST" enctype="multipart/form-data" id="produtoForm">
+                    <div class="row">
+                        <!-- Código de Barras -->
+                        <div class="col-md-6 mb-3">
+                            <label for="codigo_barras" class="form-label">
+                                <i class="fas fa-barcode me-1"></i>Código de Barras *
+                            </label>
+                            <input type="text" class="form-control" id="codigo_barras" name="codigo_barras" 
+                                   required maxlength="50" placeholder="Digite o código de barras">
+                            <div class="form-text">Código único do produto</div>
+                        </div>
+
+                        <!-- Nome do Produto -->
+                        <div class="col-md-6 mb-3">
+                            <label for="nome" class="form-label">
+                                <i class="fas fa-tag me-1"></i>Nome do Produto *
+                            </label>
+                            <input type="text" class="form-control" id="nome" name="nome" 
+                                   required maxlength="200" placeholder="Nome do produto">
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <!-- Preço de Custo -->
+                        <div class="col-md-6 mb-3">
+                            <label for="preco_custo" class="form-label">
+                                <i class="fas fa-dollar-sign me-1"></i>Preço de Custo *
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text">R$</span>
+                                <input type="number" class="form-control" id="preco_custo" name="preco_custo" 
+                                       required step="0.01" min="0" placeholder="0.00">
+                            </div>
+                        </div>
+
+                        <!-- Preço de Venda -->
+                        <div class="col-md-6 mb-3">
+                            <label for="preco_venda" class="form-label">
+                                <i class="fas fa-tags me-1"></i>Preço de Venda *
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text">R$</span>
+                                <input type="number" class="form-control" id="preco_venda" name="preco_venda" 
+                                       required step="0.01" min="0" placeholder="0.00">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Imagem do Produto -->
+                    <div class="mb-3">
+                        <label for="imagem" class="form-label">
+                            <i class="fas fa-image me-1"></i>Imagem do Produto
+                        </label>
+                        <input type="file" class="form-control" id="imagem" name="imagem" 
+                               accept="image/*" onchange="previewImage(this)">
+                        <div class="form-text">Formatos aceitos: JPG, PNG, GIF (máx. 5MB)</div>
+                    </div>
+
+                    <!-- Preview da Imagem -->
+                    <div class="mb-3" id="imagePreview" style="display: none;">
+                        <label class="form-label">Preview da Imagem:</label>
+                        <div class="text-center">
+                            <img id="preview" src="" alt="Preview" 
+                                 style="max-width: 300px; max-height: 300px; border-radius: 10px;">
+                        </div>
+                    </div>
+
+                    <!-- Botões -->
+                    <div class="d-flex justify-content-between">
+                        <button type="button" class="btn btn-outline-secondary" onclick="limparFormulario()">
+                            <i class="fas fa-eraser me-2"></i>Limpar
+                        </button>
+                        <div>
+                            <a href="{{ url_for('index') }}" class="btn btn-outline-danger me-2">
+                                <i class="fas fa-times me-2"></i>Cancelar
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-2"></i>Cadastrar Produto
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar com Informações -->
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-info-circle me-2"></i>Informações
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <h6><i class="fas fa-calculator me-2"></i>Calculadora de Lucro</h6>
+                    <div class="row">
+                        <div class="col-6">
+                            <small class="text-muted">Custo:</small>
+                            <div id="custoDisplay">R$ 0,00</div>
+                        </div>
+                        <div class="col-6">
+                            <small class="text-muted">Venda:</small>
+                            <div id="vendaDisplay">R$ 0,00</div>
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="row">
+                        <div class="col-6">
+                            <small class="text-muted">Lucro:</small>
+                            <div id="lucroDisplay" class="text-success">R$ 0,00</div>
+                        </div>
+                        <div class="col-6">
+                            <small class="text-muted">Margem:</small>
+                            <div id="margemDisplay" class="text-info">0%</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <h6><i class="fas fa-lightbulb me-2"></i>Dicas</h6>
+                    <ul class="list-unstyled small">
+                        <li><i class="fas fa-check text-success me-1"></i>Código de barras deve ser único</li>
+                        <li><i class="fas fa-check text-success me-1"></i>Preço de venda deve ser maior que o custo</li>
+                        <li><i class="fas fa-check text-success me-1"></i>Imagens melhoram a apresentação</li>
+                        <li><i class="fas fa-check text-success me-1"></i>Código sequencial é gerado automaticamente</li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h6><i class="fas fa-shield-alt me-2"></i>Validações</h6>
+                    <div id="validacoes">
+                        <div class="text-muted small">
+                            <i class="fas fa-clock me-1"></i>Preencha os campos para ver as validações
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Preview de imagem
+    function previewImage(input) {
+        const preview = document.getElementById('preview');
+        const previewDiv = document.getElementById('imagePreview');
+        
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            
+            reader.onload = function(e) {
+                preview.src = e.target.result;
+                previewDiv.style.display = 'block';
+            }
+            
+            reader.readAsDataURL(input.files[0]);
+        } else {
+            previewDiv.style.display = 'none';
+        }
+    }
+
+    // Calculadora de lucro
+    function calcularLucro() {
+        const custo = parseFloat(document.getElementById('preco_custo').value) || 0;
+        const venda = parseFloat(document.getElementById('preco_venda').value) || 0;
+        
+        const lucro = venda - custo;
+        const margem = custo > 0 ? (lucro / custo) * 100 : 0;
+        
+        document.getElementById('custoDisplay').textContent = `R$ ${custo.toFixed(2)}`;
+        document.getElementById('vendaDisplay').textContent = `R$ ${venda.toFixed(2)}`;
+        document.getElementById('lucroDisplay').textContent = `R$ ${lucro.toFixed(2)}`;
+        document.getElementById('margemDisplay').textContent = `${margem.toFixed(1)}%`;
+        
+        // Cor do lucro
+        const lucroElement = document.getElementById('lucroDisplay');
+        if (lucro > 0) {
+            lucroElement.className = 'text-success';
+        } else if (lucro < 0) {
+            lucroElement.className = 'text-danger';
+        } else {
+            lucroElement.className = 'text-muted';
+        }
+        
+        // Validações
+        validarFormulario();
+    }
+
+    // Validação do formulário
+    function validarFormulario() {
+        const custo = parseFloat(document.getElementById('preco_custo').value) || 0;
+        const venda = parseFloat(document.getElementById('preco_venda').value) || 0;
+        const codigoBarras = document.getElementById('codigo_barras').value;
+        const nome = document.getElementById('nome').value;
+        
+        let validacoes = [];
+        
+        if (codigoBarras.length > 0) {
+            validacoes.push('<i class="fas fa-check text-success me-1"></i>Código de barras preenchido');
+        } else {
+            validacoes.push('<i class="fas fa-times text-danger me-1"></i>Código de barras obrigatório');
+        }
+        
+        if (nome.length > 0) {
+            validacoes.push('<i class="fas fa-check text-success me-1"></i>Nome preenchido');
+        } else {
+            validacoes.push('<i class="fas fa-times text-danger me-1"></i>Nome obrigatório');
+        }
+        
+        if (custo > 0) {
+            validacoes.push('<i class="fas fa-check text-success me-1"></i>Preço de custo válido');
+        } else {
+            validacoes.push('<i class="fas fa-times text-danger me-1"></i>Preço de custo deve ser maior que zero');
+        }
+        
+        if (venda > 0) {
+            validacoes.push('<i class="fas fa-check text-success me-1"></i>Preço de venda válido');
+        } else {
+            validacoes.push('<i class="fas fa-times text-danger me-1"></i>Preço de venda deve ser maior que zero');
+        }
+        
+        if (venda > custo) {
+            validacoes.push('<i class="fas fa-check text-success me-1"></i>Preço de venda maior que custo');
+        } else if (venda > 0 && custo > 0) {
+            validacoes.push('<i class="fas fa-exclamation-triangle text-warning me-1"></i>Preço de venda menor que custo');
+        }
+        
+        document.getElementById('validacoes').innerHTML = validacoes.join('<br>');
+    }
+
+    // Limpar formulário
+    function limparFormulario() {
+        if (confirm('Tem certeza que deseja limpar todos os campos?')) {
+            document.getElementById('produtoForm').reset();
+            document.getElementById('imagePreview').style.display = 'none';
+            calcularLucro();
+        }
+    }
+
+    // Event listeners
+    document.getElementById('preco_custo').addEventListener('input', calcularLucro);
+    document.getElementById('preco_venda').addEventListener('input', calcularLucro);
+    document.getElementById('codigo_barras').addEventListener('input', validarFormulario);
+    document.getElementById('nome').addEventListener('input', validarFormulario);
+
+    // Inicializar
+    calcularLucro();
+</script>
+{% endblock %} 

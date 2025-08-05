@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+
+{% block title %}PetShop - Produtos{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1 class="mb-3">
+            <i class="fas fa-boxes me-2"></i>Produtos Cadastrados
+        </h1>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{{ url_for('novo_produto') }}" class="btn btn-primary">
+            <i class="fas fa-plus me-2"></i>Novo Produto
+        </a>
+    </div>
+</div>
+
+<!-- Estatísticas -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="stats-card">
+            <div class="stats-number">{{ produtos|length }}</div>
+            <div class="stats-label">Total de Produtos</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stats-card" style="background: linear-gradient(135deg, #10b981, #059669);">
+            <div class="stats-number">
+                R$ {{ "%.2f"|format(produtos|sum(attribute='preco_venda')) }}
+            </div>
+            <div class="stats-label">Valor Total em Venda</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stats-card" style="background: linear-gradient(135deg, #f59e0b, #d97706);">
+            <div class="stats-number">
+                R$ {{ "%.2f"|format(produtos|sum(attribute='preco_custo')) }}
+            </div>
+            <div class="stats-label">Valor Total em Custo</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stats-card" style="background: linear-gradient(135deg, #3b82f6, #2563eb);">
+            <div class="stats-number">
+                R$ {{ "%.2f"|format((produtos|sum(attribute='preco_venda')) - (produtos|sum(attribute='preco_custo'))) }}
+            </div>
+            <div class="stats-label">Lucro Potencial</div>
+        </div>
+    </div>
+</div>
+
+<!-- Busca -->
+<div class="search-box">
+    <form method="GET" action="{{ url_for('buscar_produtos') }}" class="row g-3">
+        <div class="col-md-8">
+            <div class="input-group">
+                <span class="input-group-text">
+                    <i class="fas fa-search"></i>
+                </span>
+                <input type="text" class="form-control" name="q" 
+                       placeholder="Buscar por nome, código de barras ou código sequencial..."
+                       value="{{ termo_busca or '' }}">
+            </div>
+        </div>
+        <div class="col-md-4">
+            <button type="submit" class="btn btn-primary w-100">
+                <i class="fas fa-search me-2"></i>Buscar
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- Lista de Produtos -->
+{% if produtos %}
+    <div class="row">
+        {% for produto in produtos %}
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="card h-100">
+                {% if produto.imagem %}
+                    <img src="{{ url_for('static', filename='uploads/' + produto.imagem) }}" 
+                         class="product-image" alt="{{ produto.nome }}">
+                {% else %}
+                    <div class="product-image d-flex align-items-center justify-content-center bg-light">
+                        <i class="fas fa-image fa-3x text-muted"></i>
+                    </div>
+                {% endif %}
+                
+                <div class="card-body">
+                    <h5 class="card-title">{{ produto.nome }}</h5>
+                    <div class="mb-2">
+                        <small class="text-muted">
+                            <i class="fas fa-barcode me-1"></i>Código: {{ produto.codigo_sequencial }}
+                        </small>
+                    </div>
+                    <div class="mb-2">
+                        <small class="text-muted">
+                            <i class="fas fa-qrcode me-1"></i>Barras: {{ produto.codigo_barras }}
+                        </small>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <div class="text-success">
+                                <strong>Venda: R$ {{ "%.2f"|format(produto.preco_venda) }}</strong>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="text-muted">
+                                <small>Custo: R$ {{ "%.2f"|format(produto.preco_custo) }}</small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-2">
+                        <small class="text-muted">
+                            <i class="fas fa-calendar me-1"></i>Cadastrado em {{ produto.data_cadastro.strftime('%d/%m/%Y') }}
+                        </small>
+                    </div>
+                </div>
+                
+                <div class="card-footer bg-transparent border-0">
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ url_for('visualizar_produto', id=produto.id) }}" 
+                           class="btn btn-outline-primary btn-sm">
+                            <i class="fas fa-eye me-1"></i>Ver
+                        </a>
+                        <a href="{{ url_for('editar_produto', id=produto.id) }}" 
+                           class="btn btn-outline-warning btn-sm">
+                            <i class="fas fa-edit me-1"></i>Editar
+                        </a>
+                        <form method="POST" action="{{ url_for('excluir_produto', id=produto.id) }}" 
+                              style="display: inline;" 
+                              onsubmit="return confirmarExclusao('{{ produto.nome }}')">
+                            <button type="submit" class="btn btn-outline-danger btn-sm">
+                                <i class="fas fa-trash me-1"></i>Excluir
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="text-center py-5">
+        <i class="fas fa-box-open fa-4x text-muted mb-3"></i>
+        <h3 class="text-muted">Nenhum produto encontrado</h3>
+        <p class="text-muted">
+            {% if termo_busca %}
+                Não encontramos produtos com o termo "{{ termo_busca }}".
+            {% else %}
+                Comece cadastrando seu primeiro produto!
+            {% endif %}
+        </p>
+        <a href="{{ url_for('novo_produto') }}" class="btn btn-primary">
+            <i class="fas fa-plus me-2"></i>Cadastrar Primeiro Produto
+        </a>
+    </div>
+{% endif %}
+
+<!-- Paginação (se necessário no futuro) -->
+{% if produtos|length > 12 %}
+<div class="d-flex justify-content-center mt-4">
+    <nav aria-label="Navegação de páginas">
+        <ul class="pagination">
+            <li class="page-item disabled">
+                <span class="page-link">Anterior</span>
+            </li>
+            <li class="page-item active">
+                <span class="page-link">1</span>
+            </li>
+            <li class="page-item disabled">
+                <span class="page-link">Próximo</span>
+            </li>
+        </ul>
+    </nav>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Busca em tempo real (opcional)
+    document.querySelector('input[name="q"]').addEventListener('input', function() {
+        const searchTerm = this.value.trim();
+        if (searchTerm.length >= 3) {
+            // Implementar busca AJAX se necessário
+        }
+    });
+</script>
+{% endblock %} 

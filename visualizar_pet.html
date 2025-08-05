@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}Detalhes do Pet{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <h2 class="mb-4"><i class="fas fa-paw me-2"></i>Detalhes do Pet</h2>
+        
+        <div class="card mb-4">
+            <div class="card-body">
+                <h4 class="card-title mb-3">{{ pet.nome }}</h4>
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Espécie:</strong> {{ pet.especie }}</p>
+                        <p><strong>Raça:</strong> {{ pet.raca or 'Não informada' }}</p>
+                        {% if pet.data_nascimento %}
+                        <p><strong>Data de Nascimento:</strong> {{ pet.data_nascimento.strftime('%d/%m/%Y') }}</p>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        {% if pet.peso %}
+                        <p><strong>Peso:</strong> {{ "%.1f"|format(pet.peso) }} kg</p>
+                        {% endif %}
+                        <p><strong>Data de Cadastro:</strong> {{ pet.data_cadastro.strftime('%d/%m/%Y %H:%M') }}</p>
+                        <p><strong>Tutor:</strong> {{ pet.tutor.nome }}</p>
+                    </div>
+                </div>
+                
+                {% if pet.historico %}
+                <div class="mt-4">
+                    <h5>Histórico</h5>
+                    <div class="bg-light p-3 rounded">
+                        {{ pet.historico|nl2br }}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            <div class="card-footer bg-transparent border-0">
+                <a href="{{ url_for('listar_imagens_pet', pet_id=pet.id) }}" class="btn btn-info">
+                    <i class="fas fa-images me-1"></i>Ver Imagens
+                </a>
+                <a href="{{ url_for('editar_pet', id=pet.id) }}" class="btn btn-warning">
+                    <i class="fas fa-edit me-1"></i>Editar
+                </a>
+                <a href="{{ url_for('listar_pets', tutor_id=pet.tutor_id) }}" class="btn btn-secondary ms-2">Voltar</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

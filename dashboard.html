@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - PetShop Manager{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1 class="mb-3">
+            <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+        </h1>
+        <p class="text-muted">Bem-vindo ao sistema PetShop Manager</p>
+    </div>
+</div>
+
+<!-- Estatísticas -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="stats-card">
+            <div class="stats-number">{{ produtos|length }}</div>
+            <div class="stats-label">Total de Produtos</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stats-card" style="background: linear-gradient(135deg, #10b981, #059669);">
+            <div class="stats-number">
+                R$ {{ "%.2f"|format(produtos|sum(attribute='preco_venda')) }}
+            </div>
+            <div class="stats-label">Valor Total em Venda</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stats-card" style="background: linear-gradient(135deg, #f59e0b, #d97706);">
+            <div class="stats-number">
+                R$ {{ "%.2f"|format(produtos|sum(attribute='preco_custo')) }}
+            </div>
+            <div class="stats-label">Valor Total em Custo</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stats-card" style="background: linear-gradient(135deg, #3b82f6, #2563eb);">
+            <div class="stats-number">
+                R$ {{ "%.2f"|format((produtos|sum(attribute='preco_venda')) - (produtos|sum(attribute='preco_custo'))) }}
+            </div>
+            <div class="stats-label">Lucro Potencial</div>
+        </div>
+    </div>
+</div>
+
+<!-- Menu de Acesso Rápido -->
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-boxes fa-3x text-primary mb-3"></i>
+                <h5 class="card-title">Gerenciar Produtos</h5>
+                <p class="card-text">Cadastre, edite e gerencie os produtos do seu pet shop.</p>
+                <a href="{{ url_for('index') }}" class="btn btn-primary">
+                    <i class="fas fa-arrow-right me-2"></i>Acessar Produtos
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-user-friends fa-3x text-success mb-3"></i>
+                <h5 class="card-title">Gerenciar Tutores</h5>
+                <p class="card-text">Cadastre e gerencie os tutores e seus pets.</p>
+                <a href="{{ url_for('listar_tutores') }}" class="btn btn-success">
+                    <i class="fas fa-arrow-right me-2"></i>Acessar Tutores
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Produtos Recentes -->
+{% if produtos %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-clock me-2"></i>Produtos Recentes
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    {% for produto in produtos[:6] %}
+                    <div class="col-lg-4 col-md-6 mb-3">
+                        <div class="d-flex align-items-center">
+                            {% if produto.imagem %}
+                                <img src="{{ url_for('static', filename='uploads/' + produto.imagem) }}" 
+                                     class="rounded me-3" alt="{{ produto.nome }}" 
+                                     style="width: 60px; height: 60px; object-fit: cover;">
+                            {% else %}
+                                <div class="bg-light rounded me-3 d-flex align-items-center justify-content-center" 
+                                     style="width: 60px; height: 60px;">
+                                    <i class="fas fa-image text-muted"></i>
+                                </div>
+                            {% endif %}
+                            <div>
+                                <h6 class="mb-1">{{ produto.nome }}</h6>
+                                <small class="text-muted">R$ {{ "%.2f"|format(produto.preco_venda) }}</small>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %} 

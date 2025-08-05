@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}Pets do Tutor{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1 class="mb-3">
+            <i class="fas fa-paw me-2"></i>Pets de {{ tutor.nome }}
+        </h1>
+        <p class="text-muted">CPF: {{ tutor.cpf }} | Email: {{ tutor.email }}</p>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{{ url_for('novo_pet', tutor_id=tutor.id) }}" class="btn btn-primary">
+            <i class="fas fa-plus me-2"></i>Novo Pet
+        </a>
+        <a href="{{ url_for('visualizar_tutor', id=tutor.id) }}" class="btn btn-secondary ms-2">
+            <i class="fas fa-arrow-left me-1"></i>Voltar
+        </a>
+    </div>
+</div>
+
+{% if tutor.pets %}
+    <div class="row">
+        {% for pet in tutor.pets %}
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">{{ pet.nome }}</h5>
+                    <div class="mb-2">
+                        <small class="text-muted">
+                            <i class="fas fa-dog me-1"></i>{{ pet.especie }} - {{ pet.raca or 'Raça não informada' }}
+                        </small>
+                    </div>
+                    {% if pet.data_nascimento %}
+                    <div class="mb-2">
+                        <small class="text-muted">
+                            <i class="fas fa-birthday-cake me-1"></i>Nascimento: {{ pet.data_nascimento.strftime('%d/%m/%Y') }}
+                        </small>
+                    </div>
+                    {% endif %}
+                    {% if pet.peso %}
+                    <div class="mb-2">
+                        <small class="text-muted">
+                            <i class="fas fa-weight me-1"></i>Peso: {{ "%.1f"|format(pet.peso) }} kg
+                        </small>
+                    </div>
+                    {% endif %}
+                    <div class="mb-2">
+                        <small class="text-muted">
+                            <i class="fas fa-calendar me-1"></i>Cadastrado em {{ pet.data_cadastro.strftime('%d/%m/%Y') }}
+                        </small>
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent border-0">
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ url_for('visualizar_pet', id=pet.id) }}" class="btn btn-outline-primary btn-sm">
+                            <i class="fas fa-eye me-1"></i>Ver
+                        </a>
+                        <a href="{{ url_for('editar_pet', id=pet.id) }}" class="btn btn-outline-warning btn-sm">
+                            <i class="fas fa-edit me-1"></i>Editar
+                        </a>
+                        <a href="{{ url_for('listar_imagens_pet', pet_id=pet.id) }}" class="btn btn-outline-info btn-sm">
+                            <i class="fas fa-images me-1"></i>Imagens
+                        </a>
+                        <form method="POST" action="{{ url_for('excluir_pet', id=pet.id) }}" style="display: inline;" onsubmit="return confirm('Tem certeza que deseja excluir o pet {{ pet.nome }}?');">
+                            <button type="submit" class="btn btn-outline-danger btn-sm">
+                                <i class="fas fa-trash me-1"></i>Excluir
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="text-center py-5">
+        <i class="fas fa-paw fa-4x text-muted mb-3"></i>
+        <h3 class="text-muted">Nenhum pet cadastrado</h3>
+        <p class="text-muted">Este tutor ainda não possui pets cadastrados.</p>
+        <a href="{{ url_for('novo_pet', tutor_id=tutor.id) }}" class="btn btn-primary mt-3">
+            <i class="fas fa-plus me-2"></i>Cadastrar Primeiro Pet
+        </a>
+    </div>
+{% endif %}
+{% endblock %} 
